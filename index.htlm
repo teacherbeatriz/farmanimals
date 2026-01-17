@@ -1,0 +1,714 @@
+<!doctype html>
+<html lang="en" class="h-full">
+ <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Farm Animals Games</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="/_sdk/element_sdk.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka+One&amp;family=Nunito:wght@400;600;700&amp;display=swap" rel="stylesheet">
+  <style>
+    body {
+      box-sizing: border-box;
+    }
+    .font-fredoka { font-family: 'Fredoka One', cursive; }
+    .font-nunito { font-family: 'Nunito', sans-serif; }
+    
+    @keyframes bounce-gentle {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-8px); }
+    }
+    
+    @keyframes wiggle {
+      0%, 100% { transform: rotate(0deg); }
+      25% { transform: rotate(-5deg); }
+      75% { transform: rotate(5deg); }
+    }
+    
+    @keyframes pop-in {
+      0% { transform: scale(0); opacity: 0; }
+      70% { transform: scale(1.1); }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    
+    @keyframes celebrate {
+      0% { transform: scale(1) rotate(0deg); }
+      25% { transform: scale(1.2) rotate(-10deg); }
+      50% { transform: scale(1.2) rotate(10deg); }
+      75% { transform: scale(1.1) rotate(-5deg); }
+      100% { transform: scale(1) rotate(0deg); }
+    }
+    
+    .bounce-gentle { animation: bounce-gentle 2s ease-in-out infinite; }
+    .wiggle { animation: wiggle 0.5s ease-in-out; }
+    .pop-in { animation: pop-in 0.4s ease-out forwards; }
+    .celebrate { animation: celebrate 0.6s ease-in-out; }
+    
+    .game-card:hover { transform: translateY(-5px) scale(1.02); }
+    .game-card { transition: all 0.3s ease; }
+    
+    .option-btn:hover:not(:disabled) { transform: scale(1.05); }
+    .option-btn { transition: all 0.2s ease; }
+    
+    .drag-item { cursor: grab; }
+    .drag-item:active { cursor: grabbing; }
+    .drag-over { background-color: #fef3c7 !important; border-style: solid !important; }
+  </style>
+  <style>@view-transition { navigation: auto; }</style>
+  <script src="/_sdk/data_sdk.js" type="text/javascript"></script>
+ </head>
+ <body class="h-full font-nunito">
+  <div id="app" class="h-full w-full overflow-auto" style="background: linear-gradient(135deg, #e0f7fa 0%, #fff9c4 50%, #c8e6c9 100%);"><!-- Main Menu -->
+   <div id="main-menu" class="min-h-full p-4 md:p-8">
+    <div class="max-w-6xl mx-auto"><!-- Header -->
+     <div class="text-center mb-8">
+      <h1 id="main-title" class="font-fredoka text-4xl md:text-6xl text-amber-800 drop-shadow-lg mb-2">🐄 Farm Animals 🐔</h1>
+      <p id="welcome-msg" class="text-lg md:text-xl text-amber-700 font-semibold">Learn farm animal vocabulary with fun games!</p>
+      <div class="flex justify-center gap-2 mt-4 text-3xl bounce-gentle"><span>🐴</span><span>🐑</span><span>🐮</span><span>🐔</span><span>🐐</span><span>🐭</span><span>🦆</span>
+      </div>
+     </div><!-- Games Grid -->
+     <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"><!-- Game 1: Memory Match -->
+      <div class="game-card bg-white rounded-3xl p-6 shadow-xl border-4 border-pink-300 cursor-pointer" onclick="startGame(1)">
+       <div class="text-5xl text-center mb-4">
+        🎴
+       </div>
+       <h2 class="font-fredoka text-2xl text-pink-600 text-center mb-2">Memory Match</h2>
+       <p class="text-gray-600 text-center text-sm">Match animals with their names!</p>
+      </div><!-- Game 2: Word Builder -->
+      <div class="game-card bg-white rounded-3xl p-6 shadow-xl border-4 border-blue-300 cursor-pointer" onclick="startGame(2)">
+       <div class="text-5xl text-center mb-4">
+        🔤
+       </div>
+       <h2 class="font-fredoka text-2xl text-blue-600 text-center mb-2">Word Builder</h2>
+       <p class="text-gray-600 text-center text-sm">Spell the animal names correctly!</p>
+      </div><!-- Game 3: Quiz Time -->
+      <div class="game-card bg-white rounded-3xl p-6 shadow-xl border-4 border-green-300 cursor-pointer" onclick="startGame(3)">
+       <div class="text-5xl text-center mb-4">
+        ❓
+       </div>
+       <h2 class="font-fredoka text-2xl text-green-600 text-center mb-2">Quiz Time</h2>
+       <p class="text-gray-600 text-center text-sm">Answer questions about farm animals!</p>
+      </div><!-- Game 4: Drag & Drop -->
+      <div class="game-card bg-white rounded-3xl p-6 shadow-xl border-4 border-purple-300 cursor-pointer" onclick="startGame(4)">
+       <div class="text-5xl text-center mb-4">
+        🎯
+       </div>
+       <h2 class="font-fredoka text-2xl text-purple-600 text-center mb-2">Drag &amp; Drop</h2>
+       <p class="text-gray-600 text-center text-sm">Match animals to their descriptions!</p>
+      </div><!-- Game 5: Sentence Builder -->
+      <div class="game-card bg-white rounded-3xl p-6 shadow-xl border-4 border-orange-300 cursor-pointer" onclick="startGame(5)">
+       <div class="text-5xl text-center mb-4">
+        📝
+       </div>
+       <h2 class="font-fredoka text-2xl text-orange-600 text-center mb-2">Sentence Builder</h2>
+       <p class="text-gray-600 text-center text-sm">Build sentences with There is/are!</p>
+      </div><!-- Game 6: Body Parts -->
+      <div class="game-card bg-white rounded-3xl p-6 shadow-xl border-4 border-teal-300 cursor-pointer" onclick="startGame(6)">
+       <div class="text-5xl text-center mb-4">
+        🦴
+       </div>
+       <h2 class="font-fredoka text-2xl text-teal-600 text-center mb-2">Body Parts</h2>
+       <p class="text-gray-600 text-center text-sm">Learn It's got / It hasn't got!</p>
+      </div>
+     </div><!-- Vocabulary Reference -->
+     <div class="mt-8 bg-white/80 rounded-3xl p-6 shadow-lg">
+      <h3 class="font-fredoka text-xl text-amber-700 mb-4 text-center">📚 Vocabulary List</h3>
+      <div class="flex flex-wrap justify-center gap-3"><span class="bg-amber-100 px-3 py-1 rounded-full text-amber-800 font-semibold">🐴 horse</span> <span class="bg-amber-100 px-3 py-1 rounded-full text-amber-800 font-semibold">🐑 sheep</span> <span class="bg-amber-100 px-3 py-1 rounded-full text-amber-800 font-semibold">🐂 bull</span> <span class="bg-amber-100 px-3 py-1 rounded-full text-amber-800 font-semibold">🐮 cow</span> <span class="bg-amber-100 px-3 py-1 rounded-full text-amber-800 font-semibold">🐔 chicken</span> <span class="bg-amber-100 px-3 py-1 rounded-full text-amber-800 font-semibold">🐐 goat</span> <span class="bg-amber-100 px-3 py-1 rounded-full text-amber-800 font-semibold">🐭 mouse/mice</span> <span class="bg-amber-100 px-3 py-1 rounded-full text-amber-800 font-semibold">🦆 duck</span> <span class="bg-green-100 px-3 py-1 rounded-full text-green-800 font-semibold">body</span> <span class="bg-green-100 px-3 py-1 rounded-full text-green-800 font-semibold">wings</span> <span class="bg-green-100 px-3 py-1 rounded-full text-green-800 font-semibold">tail</span> <span class="bg-green-100 px-3 py-1 rounded-full text-green-800 font-semibold">mouth</span>
+      </div>
+     </div>
+    </div>
+   </div><!-- Game Container -->
+   <div id="game-container" class="hidden min-h-full p-4 md:p-8">
+    <div class="max-w-4xl mx-auto"><!-- Game Header -->
+     <div class="flex items-center justify-between mb-6"><button onclick="goHome()" class="bg-white hover:bg-gray-100 text-gray-700 font-bold py-2 px-4 rounded-full shadow-lg transition-all flex items-center gap-2"> <span>←</span> Home </button>
+      <div id="score-display" class="bg-white px-4 py-2 rounded-full shadow-lg font-fredoka text-amber-700">
+       Score: <span id="score">0</span>
+      </div>
+     </div><!-- Game Area -->
+     <div id="game-area" class="bg-white rounded-3xl p-6 shadow-xl min-h-96"><!-- Game content will be loaded here -->
+     </div>
+    </div>
+   </div>
+  </div>
+  <script>
+    // Configuration
+    const defaultConfig = {
+      main_title: '🐄 Farm Animals 🐔',
+      welcome_message: 'Learn farm animal vocabulary with fun games!',
+      background_color: '#e0f7fa',
+      text_color: '#78350f',
+      accent_color: '#f59e0b',
+      card_color: '#ffffff',
+      button_color: '#10b981',
+      font_family: 'Nunito',
+      font_size: 16
+    };
+
+    let config = { ...defaultConfig };
+    let currentGame = 0;
+    let score = 0;
+
+    // Vocabulary Data
+    const animals = [
+      { name: 'horse', emoji: '🐴', hasWings: false, hasTail: true },
+      { name: 'sheep', emoji: '🐑', hasWings: false, hasTail: true },
+      { name: 'bull', emoji: '🐂', hasWings: false, hasTail: true },
+      { name: 'cow', emoji: '🐮', hasWings: false, hasTail: true },
+      { name: 'chicken', emoji: '🐔', hasWings: true, hasTail: true },
+      { name: 'goat', emoji: '🐐', hasWings: false, hasTail: true },
+      { name: 'mouse', emoji: '🐭', plural: 'mice', hasWings: false, hasTail: true },
+      { name: 'duck', emoji: '🦆', hasWings: true, hasTail: true }
+    ];
+
+    const bodyParts = ['body', 'wings', 'tail', 'mouth'];
+
+    // Element SDK Integration
+    function onConfigChange(newConfig) {
+      config = { ...defaultConfig, ...newConfig };
+      
+      document.getElementById('main-title').textContent = config.main_title || defaultConfig.main_title;
+      document.getElementById('welcome-msg').textContent = config.welcome_message || defaultConfig.welcome_message;
+      
+      const app = document.getElementById('app');
+      app.style.background = `linear-gradient(135deg, ${config.background_color || defaultConfig.background_color} 0%, #fff9c4 50%, #c8e6c9 100%)`;
+      
+      document.body.style.fontFamily = `${config.font_family || defaultConfig.font_family}, sans-serif`;
+    }
+
+    function mapToCapabilities(cfg) {
+      return {
+        recolorables: [
+          {
+            get: () => cfg.background_color || defaultConfig.background_color,
+            set: (value) => { cfg.background_color = value; window.elementSdk.setConfig({ background_color: value }); }
+          },
+          {
+            get: () => cfg.text_color || defaultConfig.text_color,
+            set: (value) => { cfg.text_color = value; window.elementSdk.setConfig({ text_color: value }); }
+          },
+          {
+            get: () => cfg.accent_color || defaultConfig.accent_color,
+            set: (value) => { cfg.accent_color = value; window.elementSdk.setConfig({ accent_color: value }); }
+          },
+          {
+            get: () => cfg.card_color || defaultConfig.card_color,
+            set: (value) => { cfg.card_color = value; window.elementSdk.setConfig({ card_color: value }); }
+          },
+          {
+            get: () => cfg.button_color || defaultConfig.button_color,
+            set: (value) => { cfg.button_color = value; window.elementSdk.setConfig({ button_color: value }); }
+          }
+        ],
+        borderables: [],
+        fontEditable: {
+          get: () => cfg.font_family || defaultConfig.font_family,
+          set: (value) => { cfg.font_family = value; window.elementSdk.setConfig({ font_family: value }); }
+        },
+        fontSizeable: {
+          get: () => cfg.font_size || defaultConfig.font_size,
+          set: (value) => { cfg.font_size = value; window.elementSdk.setConfig({ font_size: value }); }
+        }
+      };
+    }
+
+    function mapToEditPanelValues(cfg) {
+      return new Map([
+        ['main_title', cfg.main_title || defaultConfig.main_title],
+        ['welcome_message', cfg.welcome_message || defaultConfig.welcome_message]
+      ]);
+    }
+
+    // Initialize SDK
+    if (window.elementSdk) {
+      window.elementSdk.init({
+        defaultConfig,
+        onConfigChange,
+        mapToCapabilities,
+        mapToEditPanelValues
+      });
+    }
+
+    // Navigation Functions
+    function startGame(gameNum) {
+      currentGame = gameNum;
+      score = 0;
+      updateScore();
+      document.getElementById('main-menu').classList.add('hidden');
+      document.getElementById('game-container').classList.remove('hidden');
+      loadGame(gameNum);
+    }
+
+    function goHome() {
+      document.getElementById('main-menu').classList.remove('hidden');
+      document.getElementById('game-container').classList.add('hidden');
+      currentGame = 0;
+    }
+
+    function updateScore() {
+      document.getElementById('score').textContent = score;
+    }
+
+    function addScore(points) {
+      score += points;
+      updateScore();
+      const scoreEl = document.getElementById('score-display');
+      scoreEl.classList.add('celebrate');
+      setTimeout(() => scoreEl.classList.remove('celebrate'), 600);
+    }
+
+    function shuffle(array) {
+      const arr = [...array];
+      for (let i = arr.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [arr[i], arr[j]] = [arr[j], arr[i]];
+      }
+      return arr;
+    }
+
+    // Load Game
+    function loadGame(num) {
+      const gameArea = document.getElementById('game-area');
+      switch(num) {
+        case 1: loadMemoryGame(gameArea); break;
+        case 2: loadWordBuilder(gameArea); break;
+        case 3: loadQuiz(gameArea); break;
+        case 4: loadDragDrop(gameArea); break;
+        case 5: loadSentenceBuilder(gameArea); break;
+        case 6: loadBodyParts(gameArea); break;
+      }
+    }
+
+    // GAME 1: Memory Match
+    function loadMemoryGame(container) {
+      const selectedAnimals = shuffle(animals).slice(0, 6);
+      const cards = [];
+      selectedAnimals.forEach(animal => {
+        cards.push({ type: 'emoji', value: animal.emoji, match: animal.name });
+        cards.push({ type: 'word', value: animal.name, match: animal.name });
+      });
+      const shuffledCards = shuffle(cards);
+      
+      let flipped = [];
+      let matched = 0;
+      let canFlip = true;
+
+      container.innerHTML = `
+        <h2 class="font-fredoka text-2xl text-pink-600 text-center mb-6">🎴 Memory Match</h2>
+        <p class="text-center text-gray-600 mb-4">Find matching pairs of animals and words!</p>
+        <div class="grid grid-cols-3 md:grid-cols-4 gap-3 max-w-lg mx-auto" id="memory-grid"></div>
+      `;
+
+      const grid = document.getElementById('memory-grid');
+      shuffledCards.forEach((card, i) => {
+        const cardEl = document.createElement('div');
+        cardEl.className = 'aspect-square bg-pink-200 rounded-xl flex items-center justify-center cursor-pointer hover:bg-pink-300 transition-all text-2xl font-bold shadow-md';
+        cardEl.dataset.index = i;
+        cardEl.dataset.match = card.match;
+        cardEl.dataset.value = card.value;
+        cardEl.dataset.type = card.type;
+        cardEl.textContent = '❓';
+        cardEl.onclick = () => flipCard(cardEl);
+        grid.appendChild(cardEl);
+      });
+
+      function flipCard(cardEl) {
+        if (!canFlip || cardEl.dataset.flipped === 'true') return;
+        
+        cardEl.dataset.flipped = 'true';
+        cardEl.textContent = cardEl.dataset.value;
+        cardEl.classList.remove('bg-pink-200');
+        cardEl.classList.add('bg-white', 'pop-in');
+        flipped.push(cardEl);
+
+        if (flipped.length === 2) {
+          canFlip = false;
+          setTimeout(() => {
+            if (flipped[0].dataset.match === flipped[1].dataset.match) {
+              flipped.forEach(c => {
+                c.classList.add('bg-green-200');
+                c.classList.add('celebrate');
+              });
+              addScore(10);
+              matched++;
+              if (matched === 6) {
+                setTimeout(() => showGameComplete(), 500);
+              }
+            } else {
+              flipped.forEach(c => {
+                c.textContent = '❓';
+                c.dataset.flipped = 'false';
+                c.classList.remove('bg-white', 'pop-in');
+                c.classList.add('bg-pink-200', 'wiggle');
+              });
+            }
+            flipped = [];
+            canFlip = true;
+          }, 800);
+        }
+      }
+    }
+
+    // GAME 2: Word Builder
+    function loadWordBuilder(container) {
+      let currentAnimalIndex = 0;
+      const gameAnimals = shuffle(animals).slice(0, 5);
+
+      function showWord() {
+        if (currentAnimalIndex >= gameAnimals.length) {
+          showGameComplete();
+          return;
+        }
+        const animal = gameAnimals[currentAnimalIndex];
+        const letters = shuffle(animal.name.split(''));
+
+        container.innerHTML = `
+          <h2 class="font-fredoka text-2xl text-blue-600 text-center mb-4">🔤 Word Builder</h2>
+          <p class="text-center text-gray-600 mb-2">Spell the animal name! (${currentAnimalIndex + 1}/5)</p>
+          <div class="text-6xl text-center mb-6">${animal.emoji}</div>
+          <div id="answer-box" class="flex justify-center gap-2 mb-6 min-h-14 p-2 bg-blue-50 rounded-xl flex-wrap"></div>
+          <div id="letter-box" class="flex justify-center gap-2 flex-wrap mb-6"></div>
+          <button onclick="checkWordAnswer('${animal.name}')" class="block mx-auto bg-blue-500 hover:bg-blue-600 text-white font-bold py-2 px-6 rounded-full transition-all">
+            Check ✓
+          </button>
+        `;
+
+        const letterBox = document.getElementById('letter-box');
+        letters.forEach((letter, i) => {
+          const btn = document.createElement('button');
+          btn.className = 'w-10 h-10 bg-blue-200 hover:bg-blue-300 rounded-lg font-bold text-xl transition-all';
+          btn.textContent = letter;
+          btn.onclick = () => selectLetter(btn);
+          letterBox.appendChild(btn);
+        });
+      }
+
+      window.selectLetter = function(btn) {
+        const answerBox = document.getElementById('answer-box');
+        const newBtn = btn.cloneNode(true);
+        newBtn.className = 'w-10 h-10 bg-blue-400 text-white rounded-lg font-bold text-xl transition-all';
+        newBtn.onclick = () => {
+          newBtn.remove();
+          btn.style.display = 'flex';
+        };
+        answerBox.appendChild(newBtn);
+        btn.style.display = 'none';
+      };
+
+      window.checkWordAnswer = function(correctWord) {
+        const answerBox = document.getElementById('answer-box');
+        const answer = Array.from(answerBox.children).map(b => b.textContent).join('');
+        if (answer.toLowerCase() === correctWord.toLowerCase()) {
+          addScore(15);
+          answerBox.classList.add('bg-green-200');
+          currentAnimalIndex++;
+          setTimeout(showWord, 1000);
+        } else {
+          answerBox.classList.add('bg-red-200', 'wiggle');
+          setTimeout(() => answerBox.classList.remove('bg-red-200', 'wiggle'), 500);
+        }
+      };
+
+      showWord();
+    }
+
+    // GAME 3: Quiz Time
+    function loadQuiz(container) {
+      let questionIndex = 0;
+      const questions = [
+        { q: 'Which animal says "moo"?', a: 'cow', options: ['cow', 'sheep', 'duck'] },
+        { q: 'Which animal has wings?', a: 'chicken', options: ['horse', 'chicken', 'goat'] },
+        { q: 'What is the plural of "mouse"?', a: 'mice', options: ['mouses', 'mice', 'mouse'] },
+        { q: 'Which animal gives us wool?', a: 'sheep', options: ['cow', 'sheep', 'bull'] },
+        { q: 'Which animal swims in the pond?', a: 'duck', options: ['duck', 'horse', 'goat'] },
+        { q: 'Which animal is a male cow?', a: 'bull', options: ['cow', 'bull', 'goat'] }
+      ];
+
+      function showQuestion() {
+        if (questionIndex >= questions.length) {
+          showGameComplete();
+          return;
+        }
+        const q = questions[questionIndex];
+        const opts = shuffle(q.options);
+
+        container.innerHTML = `
+          <h2 class="font-fredoka text-2xl text-green-600 text-center mb-4">❓ Quiz Time</h2>
+          <p class="text-center text-gray-600 mb-2">Question ${questionIndex + 1}/${questions.length}</p>
+          <div class="bg-green-50 rounded-xl p-6 mb-6">
+            <p class="text-xl text-center font-semibold text-gray-700">${q.q}</p>
+          </div>
+          <div class="space-y-3 max-w-md mx-auto" id="quiz-options"></div>
+        `;
+
+        const optionsDiv = document.getElementById('quiz-options');
+        opts.forEach(opt => {
+          const animal = animals.find(a => a.name === opt || a.plural === opt);
+          const emoji = animal ? animal.emoji : '';
+          const btn = document.createElement('button');
+          btn.className = 'option-btn w-full py-3 px-4 bg-white border-2 border-green-300 rounded-xl font-semibold text-lg hover:border-green-500 transition-all';
+          btn.innerHTML = `${emoji} ${opt}`;
+          btn.onclick = () => checkQuizAnswer(opt, q.a, btn);
+          optionsDiv.appendChild(btn);
+        });
+      }
+
+      window.checkQuizAnswer = function(selected, correct, btn) {
+        const allBtns = document.querySelectorAll('#quiz-options button');
+        allBtns.forEach(b => b.disabled = true);
+        
+        if (selected === correct) {
+          btn.classList.add('bg-green-400', 'text-white', 'border-green-400', 'celebrate');
+          addScore(10);
+        } else {
+          btn.classList.add('bg-red-400', 'text-white', 'border-red-400', 'wiggle');
+          allBtns.forEach(b => {
+            if (b.textContent.includes(correct)) {
+              b.classList.add('bg-green-400', 'text-white', 'border-green-400');
+            }
+          });
+        }
+        questionIndex++;
+        setTimeout(showQuestion, 1200);
+      };
+
+      showQuestion();
+    }
+
+    // GAME 4: Drag & Drop
+    function loadDragDrop(container) {
+      const gameAnimals = shuffle(animals).slice(0, 4);
+      let matched = 0;
+
+      const descriptions = gameAnimals.map(a => ({
+        animal: a.name,
+        emoji: a.emoji,
+        desc: a.hasWings ? `It's got wings and a ${a.hasTail ? 'tail' : 'body'}.` : `It hasn't got wings. It's got a tail.`
+      }));
+
+      container.innerHTML = `
+        <h2 class="font-fredoka text-2xl text-purple-600 text-center mb-4">🎯 Drag & Drop</h2>
+        <p class="text-center text-gray-600 mb-6">Drag each animal to its correct description!</p>
+        <div class="flex flex-wrap justify-center gap-3 mb-8" id="drag-animals"></div>
+        <div class="space-y-4" id="drop-zones"></div>
+      `;
+
+      const dragArea = document.getElementById('drag-animals');
+      const dropArea = document.getElementById('drop-zones');
+
+      shuffle(gameAnimals).forEach(animal => {
+        const div = document.createElement('div');
+        div.className = 'drag-item w-16 h-16 bg-purple-100 rounded-xl flex items-center justify-center text-3xl shadow-md hover:shadow-lg transition-all';
+        div.draggable = true;
+        div.textContent = animal.emoji;
+        div.dataset.animal = animal.name;
+        div.ondragstart = (e) => e.dataTransfer.setData('animal', animal.name);
+        dragArea.appendChild(div);
+      });
+
+      shuffle(descriptions).forEach(desc => {
+        const zone = document.createElement('div');
+        zone.className = 'bg-purple-50 border-2 border-dashed border-purple-300 rounded-xl p-4 flex items-center gap-4';
+        zone.dataset.target = desc.animal;
+        zone.innerHTML = `
+          <div class="w-16 h-16 bg-white rounded-xl flex items-center justify-center text-2xl border-2 border-purple-200" id="zone-${desc.animal}">?</div>
+          <p class="flex-1 text-gray-700">${desc.desc}</p>
+        `;
+        zone.ondragover = (e) => { e.preventDefault(); zone.classList.add('drag-over'); };
+        zone.ondragleave = () => zone.classList.remove('drag-over');
+        zone.ondrop = (e) => {
+          e.preventDefault();
+          zone.classList.remove('drag-over');
+          const animal = e.dataTransfer.getData('animal');
+          if (animal === desc.animal) {
+            const emoji = animals.find(a => a.name === animal).emoji;
+            document.getElementById(`zone-${desc.animal}`).textContent = emoji;
+            document.getElementById(`zone-${desc.animal}`).classList.add('bg-green-100', 'celebrate');
+            const dragItem = document.querySelector(`[data-animal="${animal}"]`);
+            if (dragItem) dragItem.remove();
+            addScore(15);
+            matched++;
+            if (matched === 4) setTimeout(showGameComplete, 800);
+          } else {
+            zone.classList.add('wiggle', 'bg-red-50');
+            setTimeout(() => zone.classList.remove('wiggle', 'bg-red-50'), 500);
+          }
+        };
+        dropArea.appendChild(zone);
+      });
+    }
+
+    // GAME 5: Sentence Builder
+    function loadSentenceBuilder(container) {
+      let sentenceIndex = 0;
+      const sentences = [
+        { animals: ['cow', 'sheep'], count: [1, 3], answer: 'There is a cow. There are three sheep.' },
+        { animals: ['duck', 'chicken'], count: [2, 1], answer: 'There are two ducks. There is a chicken.' },
+        { animals: ['horse', 'goat'], count: [1, 2], answer: 'There is a horse. There are two goats.' },
+        { animals: ['mouse'], count: [3], answer: 'There are three mice.' },
+        { animals: ['bull', 'cow'], count: [1, 1], answer: 'There is a bull. There is a cow.' }
+      ];
+
+      function showSentence() {
+        if (sentenceIndex >= sentences.length) {
+          showGameComplete();
+          return;
+        }
+
+        const s = sentences[sentenceIndex];
+        let displayAnimals = '';
+        s.animals.forEach((a, i) => {
+          const animal = animals.find(an => an.name === a);
+          for (let j = 0; j < s.count[i]; j++) {
+            displayAnimals += animal.emoji;
+          }
+          displayAnimals += ' ';
+        });
+
+        const words = ['There', 'is', 'are', 'a', 'one', 'two', 'three', ...s.animals, 'mice', '.'];
+        const uniqueWords = [...new Set(words)];
+
+        container.innerHTML = `
+          <h2 class="font-fredoka text-2xl text-orange-600 text-center mb-4">📝 Sentence Builder</h2>
+          <p class="text-center text-gray-600 mb-2">Build correct sentences! (${sentenceIndex + 1}/5)</p>
+          <div class="text-4xl text-center mb-4 p-4 bg-orange-50 rounded-xl">${displayAnimals}</div>
+          <div id="sentence-area" class="min-h-16 p-4 bg-orange-100 rounded-xl mb-4 flex flex-wrap gap-2"></div>
+          <div class="flex flex-wrap gap-2 justify-center mb-4" id="word-bank"></div>
+          <div class="flex justify-center gap-3">
+            <button onclick="clearSentence()" class="bg-gray-400 hover:bg-gray-500 text-white font-bold py-2 px-4 rounded-full">Clear</button>
+            <button onclick="checkSentence()" class="bg-orange-500 hover:bg-orange-600 text-white font-bold py-2 px-4 rounded-full">Check ✓</button>
+          </div>
+          <p class="text-center text-sm text-gray-500 mt-4">Hint: Use "There is" for one, "There are" for many!</p>
+        `;
+
+        const wordBank = document.getElementById('word-bank');
+        shuffle(uniqueWords).forEach(word => {
+          const btn = document.createElement('button');
+          btn.className = 'px-3 py-2 bg-white border-2 border-orange-300 rounded-lg font-semibold hover:bg-orange-50 transition-all';
+          btn.textContent = word;
+          btn.onclick = () => addToSentence(word);
+          wordBank.appendChild(btn);
+        });
+      }
+
+      window.addToSentence = function(word) {
+        const area = document.getElementById('sentence-area');
+        const span = document.createElement('span');
+        span.className = 'px-2 py-1 bg-orange-300 rounded text-white font-semibold cursor-pointer';
+        span.textContent = word;
+        span.onclick = () => span.remove();
+        area.appendChild(span);
+      };
+
+      window.clearSentence = function() {
+        document.getElementById('sentence-area').innerHTML = '';
+      };
+
+      window.checkSentence = function() {
+        const area = document.getElementById('sentence-area');
+        const words = Array.from(area.children).map(s => s.textContent);
+        const sentence = words.join(' ');
+        
+        // Simple validation - check for correct structure
+        const hasCorrectStart = sentence.includes('There is') || sentence.includes('There are');
+        const hasAnimal = sentences[sentenceIndex].animals.some(a => sentence.toLowerCase().includes(a));
+        
+        if (hasCorrectStart && hasAnimal) {
+          area.classList.add('bg-green-200');
+          addScore(20);
+          sentenceIndex++;
+          setTimeout(showSentence, 1200);
+        } else {
+          area.classList.add('bg-red-200', 'wiggle');
+          setTimeout(() => area.classList.remove('bg-red-200', 'wiggle'), 500);
+        }
+      };
+
+      showSentence();
+    }
+
+    // GAME 6: Body Parts
+    function loadBodyParts(container) {
+      let questionIndex = 0;
+      const questions = [
+        { animal: 'chicken', emoji: '🐔', part: 'wings', has: true },
+        { animal: 'horse', emoji: '🐴', part: 'wings', has: false },
+        { animal: 'duck', emoji: '🦆', part: 'wings', has: true },
+        { animal: 'cow', emoji: '🐮', part: 'tail', has: true },
+        { animal: 'goat', emoji: '🐐', part: 'wings', has: false },
+        { animal: 'mouse', emoji: '🐭', part: 'tail', has: true }
+      ];
+
+      function showBodyQuestion() {
+        if (questionIndex >= questions.length) {
+          showGameComplete();
+          return;
+        }
+
+        const q = questions[questionIndex];
+        container.innerHTML = `
+          <h2 class="font-fredoka text-2xl text-teal-600 text-center mb-4">🦴 Body Parts</h2>
+          <p class="text-center text-gray-600 mb-2">Question ${questionIndex + 1}/${questions.length}</p>
+          <div class="text-6xl text-center mb-4">${q.emoji}</div>
+          <p class="text-xl text-center font-semibold text-gray-700 mb-6">Does the ${q.animal} have ${q.part}?</p>
+          <div class="flex justify-center gap-4">
+            <button onclick="checkBodyAnswer(true, ${q.has})" class="option-btn px-8 py-4 bg-green-100 border-2 border-green-400 rounded-xl font-bold text-lg hover:bg-green-200 transition-all">
+              ✓ It's got ${q.part}!
+            </button>
+            <button onclick="checkBodyAnswer(false, ${q.has})" class="option-btn px-8 py-4 bg-red-100 border-2 border-red-400 rounded-xl font-bold text-lg hover:bg-red-200 transition-all">
+              ✗ It hasn't got ${q.part}!
+            </button>
+          </div>
+        `;
+      }
+
+      window.checkBodyAnswer = function(answer, correct) {
+        const btns = document.querySelectorAll('.option-btn');
+        btns.forEach(b => b.disabled = true);
+        
+        if (answer === correct) {
+          addScore(10);
+          btns.forEach(b => {
+            if ((answer && b.textContent.includes("It's got")) || (!answer && b.textContent.includes("hasn't"))) {
+              b.classList.add('bg-green-400', 'text-white', 'celebrate');
+            }
+          });
+        } else {
+          btns.forEach(b => {
+            if ((answer && b.textContent.includes("It's got")) || (!answer && b.textContent.includes("hasn't"))) {
+              b.classList.add('bg-red-400', 'text-white', 'wiggle');
+            }
+          });
+        }
+        questionIndex++;
+        setTimeout(showBodyQuestion, 1000);
+      };
+
+      showBodyQuestion();
+    }
+
+    // Game Complete
+    function showGameComplete() {
+      const container = document.getElementById('game-area');
+      const stars = score >= 80 ? '⭐⭐⭐' : score >= 50 ? '⭐⭐' : '⭐';
+      
+      container.innerHTML = `
+        <div class="text-center py-8">
+          <div class="text-6xl mb-4 celebrate">🎉</div>
+          <h2 class="font-fredoka text-3xl text-amber-600 mb-4">Great Job!</h2>
+          <p class="text-xl text-gray-700 mb-2">Your Score: ${score} points</p>
+          <div class="text-4xl mb-6">${stars}</div>
+          <div class="flex justify-center gap-4">
+            <button onclick="loadGame(currentGame)" class="bg-blue-500 hover:bg-blue-600 text-white font-bold py-3 px-6 rounded-full transition-all">
+              🔄 Play Again
+            </button>
+            <button onclick="goHome()" class="bg-amber-500 hover:bg-amber-600 text-white font-bold py-3 px-6 rounded-full transition-all">
+              🏠 Home
+            </button>
+          </div>
+        </div>
+      `;
+      score = 0;
+    }
+  </script>
+ <script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'9bf537dea1cfcfec',t:'MTc2ODY0NjI1Ni4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
